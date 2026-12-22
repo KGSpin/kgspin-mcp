@@ -12,6 +12,7 @@ import json
 import os
 import re
 import stat
+import sys
 import time
 from pathlib import Path
 
@@ -404,6 +405,28 @@ def test_the_audit_hook_sees_every_spelling_the_grep_missed(tmp_path: Path) -> N
     exec(compile("open(p).read()", FSIO, "exec"), {"p": p})
     assert AUDIT == []                                         # fsio.py is the one module allowed
     assert missed == [], missed
+    AUDIT.clear()
+
+
+def test_the_audit_hook_lets_imports_and_the_os_files_through(tmp_path: Path, monkeypatch) -> None:
+    """An import made from package code (reading the module, writing its bytecode cache by descriptor) and a read of
+    the OS's own virtual files (/proc on Linux) are not the package's file access; a user's file still is."""
+    from .conftest import PACKAGE
+    (tmp_path / "lazy_mod_for_audit.py").write_text("X = 1\n", encoding="utf-8")
+    monkeypatch.syspath_prepend(str(tmp_path))
+    monkeypatch.setattr(sys, "dont_write_bytecode", False)
+    monkeypatch.setattr(sys, "pycache_prefix", str(tmp_path / "pyc"))
+    lines = ["import lazy_mod_for_audit"] + (["open('/proc/self/mountinfo').read()"]
+                                             if os.path.exists("/proc/self/mountinfo") else [])
+    for line in lines:
+        AUDIT.clear()
+        exec(compile(line, str(PACKAGE / "stray_module.py"), "exec"), {})
+        assert AUDIT == [], (line, AUDIT)
+    sys.modules.pop("lazy_mod_for_audit", None)
+    assert list((tmp_path / "pyc").rglob("lazy_mod_for_audit*.pyc"))     # the cache was written (by descriptor)
+    exec(compile("open(p).read()", str(PACKAGE / "stray_module.py"), "exec"),
+         {"p": str(tmp_path / "lazy_mod_for_audit.py")})
+    assert AUDIT, "a user's file read from package code must still be caught"
     AUDIT.clear()
 
 

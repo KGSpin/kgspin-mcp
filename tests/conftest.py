@@ -28,13 +28,20 @@ FILE_EVENTS = frozenset({"open", "os.rename", "os.remove", "os.rmdir", "os.mkdir
                          "shutil.copystat", "shutil.move", "shutil.copytree", "tempfile.mkstemp",
                          "tempfile.mkdtemp", "sqlite3.connect", "mmap.__new__"})
 _LIB = tuple(dict.fromkeys(os.path.realpath(p) for p in (sys.prefix, sys.base_prefix, sys.exec_prefix)))
+#: the OS's own files: devices and the kernel's virtual file systems, never a user's file
+_OS_FILES = ("/dev/", "/proc/", "/sys/")
+#: the import system (frozen or not): its file events (reading a module, writing its bytecode cache, which opens the
+#: cache file by descriptor) are an import, not the package's file access
+_IMPORT_SYSTEM = frozenset({"_frozen_importlib", "_frozen_importlib_external", "importlib._bootstrap",
+                            "importlib._bootstrap_external", "zipimport"})
 #: file events found so far (the autouse fixture below fails the test that made one)
 AUDIT: list[str] = []
 
 
 def _not_a_user_file(path: object) -> bool:
     """A path that is not a user's file: Python's own install (imports, the standard library, site-packages), this
-    package's own code and data, and devices (/dev/null for a child's stdin)."""
+    package's own code and data, devices (/dev/null for a child's stdin) and the OS's own virtual files (/proc, /sys:
+    a library reading /proc/self/mountinfo or a cgroup limit on Linux)."""
     if isinstance(path, int):           # a descriptor: a pipe or device is no file; a regular file is (only fsio
         try:                            # may open one)
             return not stat.S_ISREG(os.fstat(path).st_mode)
@@ -44,7 +51,7 @@ def _not_a_user_file(path: object) -> bool:
         q = os.path.realpath(os.fsdecode(path)) if os.path.isabs(os.fsdecode(path)) else None
     except (TypeError, ValueError):
         return False
-    return q is not None and (q.startswith(_LIB) or q.startswith(str(PACKAGE) + os.sep) or q.startswith("/dev/"))
+    return q is not None and (q.startswith(_LIB) or q.startswith(str(PACKAGE) + os.sep) or q.startswith(_OS_FILES))
 
 
 def _audit(event: str, args: tuple) -> None:
@@ -55,6 +62,8 @@ def _audit(event: str, args: tuple) -> None:
         fn = f.f_code.co_filename
         if not (fn.startswith("<") or os.path.realpath(fn).startswith(_LIB)):
             break
+        if f.f_globals.get("__name__") in _IMPORT_SYSTEM:
+            return                      # an import (a lazy one, e.g. a codec's module at its first decode)
         f = f.f_back
     if f is None:
         return
