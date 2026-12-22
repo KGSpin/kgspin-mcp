@@ -14,7 +14,7 @@ behaviour, write to **info@kgspin.pro**.
 This project is licensed under the Apache License, Version 2.0. By contributing, you agree that your contribution is
 licensed under the same licence (Apache-2.0 section 5). There is **no contributor licence agreement (CLA)**.
 
-Example documents you add must be redistributable and must name no real company or person.
+Example documents you add must be redistributable and must name no real person.
 
 ## Developer Certificate of Origin (DCO)
 
