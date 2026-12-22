@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "kgspin": {
+      "command": "/absolute/path/to/.venv/bin/kgspin-mcp",
+      "args": ["--allow", "/absolute/path/to/your/documents"]
+    }
+  }
+}

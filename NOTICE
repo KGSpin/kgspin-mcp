@@ -1,0 +1,33 @@
+kgspin-mcp
+Copyright 2026 Pireno, LLC
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+This product uses third-party software and models listed below. Each item keeps
+its own licence; that licence, not the Apache License, governs the item.
+
+
+1. Data files included in this repository
+=========================================
+
+examples/documents/
+  Three short press releases written for this repository. Every company and
+  product name in them is invented. Licensed under the Apache License, Version
+  2.0, with the rest of this repository.
+
+
+2. Software and models used at run time (not included in this repository)
+==========================================================================
+
+kgspin-mcp runs kgspin-core (https://github.com/kgspin/kgspin-core), with the
+bundles, flows and genres of kgspin-blueprint
+(https://github.com/kgspin/kgspin-blueprint), and the Model Context Protocol
+Python SDK (https://github.com/modelcontextprotocol/python-sdk, MIT). They are
+installed as dependencies and are not part of this repository; each has its own
+LICENSE and NOTICE.
+
+kgspin-core downloads model weights from third-party endpoints, once, when you
+run `kgspin-quickstart --allow-model-download` (or start this server with
+--allow-model-download). They are not part of this repository and are not
+covered by the Apache License. Your use of each model is governed by its own
+licence; kgspin-core's NOTICE lists each model, its source and its licence.

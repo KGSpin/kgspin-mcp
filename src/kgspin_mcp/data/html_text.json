@@ -1,0 +1,11 @@
+{
+  "about": "How kgspin-mcp turns an HTML file into plain text. Element names are lower case, as Python's html.parser reports them (inline-XBRL tags keep their prefix, e.g. ix:header). An element not listed is transparent: its text is kept and it adds no break (this is how ix:nonfraction, ix:nonnumeric, span, b, a and font are treated).",
+  "drop_elements": ["head", "title", "script", "style", "noscript", "template", "svg", "iframe", "object", "ix:header"],
+  "void_elements": ["area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "param", "source", "track", "wbr"],
+  "block_elements": ["address", "article", "aside", "blockquote", "body", "br", "caption", "center", "dd", "details", "dir", "div", "dl", "dt", "fieldset", "figcaption", "figure", "footer", "form", "h1", "h2", "h3", "h4", "h5", "h6", "header", "hr", "html", "li", "main", "menu", "nav", "ol", "p", "pre", "section", "summary", "table", "tbody", "tfoot", "thead", "ul"],
+  "row_elements": ["tr"],
+  "cell_elements": ["td", "th"],
+  "cell_separator": " | ",
+  "hidden_attribute": "hidden",
+  "hidden_style": "display:none"
+}

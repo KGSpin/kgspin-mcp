@@ -1,0 +1,10 @@
+{
+  "about": "Headings document_outline looks for. A heading is one paragraph (text between blank lines) on a single line, at most max_chars long, that matches one of these patterns in full (Python regular expressions). The first pattern that matches names the kind.",
+  "max_chars": 120,
+  "patterns": [
+    {"kind": "part", "regex": "(?:PART|Part)\\s+[IVX]+\\b[^|]*"},
+    {"kind": "item", "regex": "(?:ITEM|Item)\\s+\\d+[A-Z]?\\s*[.:\\u2014\\u2013-][^|]*"},
+    {"kind": "markdown", "regex": "#{1,6}\\s+\\S[^|]*"},
+    {"kind": "all_caps", "regex": "(?=(?:[^a-z]*[A-Z]){4})[A-Z][A-Z0-9 ,&'\\u2019\\u2014\\u2013()/.:-]*"}
+  ]
+}
